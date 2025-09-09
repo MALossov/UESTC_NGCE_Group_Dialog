@@ -29,12 +29,16 @@ def main():
     """
     Streamlit 应用主函数。
     """
-    # 初始化页码状态
+    # 初始化会话状态
     if "page_number" not in st.session_state:
         st.session_state.page_number = 1
 
+    # 初始化搜索词状态
+    if "search_term" not in st.session_state:
+        st.session_state.search_term = ""
+
     st.set_page_config(
-        page_title="工程硕博交流群聊天记录一览",
+        page_title="UESTC工程硕博(NGCEs)交流群聊天记录一览",
         layout="wide",
         initial_sidebar_state="expanded",
     )
@@ -67,8 +71,16 @@ def main():
     # --- 侧边栏筛选功能区 ---
     st.sidebar.title("💬 筛选面板")
 
-    # 移动搜索功能到侧边栏
-    search_term = st.sidebar.text_input("🔍 搜索消息内容", placeholder="输入关键词...")
+    # 移动搜索功能到侧边栏，并使用session_state中的值
+    search_term = st.sidebar.text_input(
+        "🔍 搜索消息内容",
+        value=st.session_state.search_term,
+        placeholder="输入关键词...",
+        key="sidebar_search",
+    )
+
+    # 更新session_state中的搜索词
+    st.session_state.search_term = search_term
 
     # 移动发送者选择到侧边栏
     senders_list = df["sender"].unique().tolist()
@@ -127,14 +139,69 @@ def main():
             "结束日期", value=date_end, min_value=min_date, max_value=max_date
         )
 
+    # 添加项目信息区域
+    st.sidebar.markdown("---")
+    st.sidebar.header("📢 项目信息")
+
+    st.sidebar.markdown(
+        """
+    - 📊 数据来源: 工程硕博交流群 (816791521)
+    - 📆 数据范围: 2024.09.07 - 2025.09.09
+    - 🔒 隐私保护: 所有用户名已匿名化处理
+    - 👤 联系维护者: QQ 2235064977
+    """
+    )
+
     # 添加刷新按钮在侧边栏底部
     st.sidebar.markdown("---")
     if st.sidebar.button("🔄 刷新数据", use_container_width=True):
         st.rerun()
 
-    # --- 主界面 ---
-    st.title("️💬 聊天记录查看器")
+    # 添加页脚
+    st.sidebar.markdown("---")
+    st.sidebar.markdown("### 👨‍🎓 关于工程硕博计划")
+    st.sidebar.info(
+        """
+    电子科技大学工程硕博（NGCEs）是学校与企业联合培养的高层次人才项目，旨在培养具有创新能力和工程实践能力的高素质复合型人才。
+    
+    本项目旨在帮助新加入的同学快速了解群内历史讨论，为专业选择和就业提供参考。
+    """
+    )
 
+    st.sidebar.caption("© 2025 UESTC NGCEs Group | Powered by Streamlit")
+
+    # --- 主界面 ---
+    # 使用列布局创建一个更加美观的标题区域
+    st.title("️UESTC工程硕博(NGCEs)交流群聊天记录一览")
+    st.caption("🔍 探索历史讨论 | 💡 获取专业见解 | 🚀 助力职业发展")
+
+    # 项目介绍
+    with st.expander("📚 项目背景", expanded=False):
+        st.markdown(
+            """
+        #### 项目背景
+        此项目旨在为电子科技大学（UESTC）工程硕博（NGCEs）同学们提供群内历史讨论资源。
+
+        - **数据来源**：工程硕博项目交流群（群号：816791521）
+        - **收录时间**：2024年9月7日 至 2025年9月9日
+        - **项目目的**：帮助新加入工程硕博计划的同学获取有价值的历史交流信息
+        - **维护招募**：我们需要招募新的维护者持续更新数据，联系QQ：2235064977
+        
+        #### 特别鸣谢
+        本项目得益于以下项目的支持：
+        - [QQDecrypt](https://docs.aaqwq.top/) - 提供聊天记录解密功能
+        - [Streamlit](https://streamlit.io/) - 提供网页界面框架
+
+        #### 更多内容
+        
+        请查看我们公开创建的语雀文档知识库：[语雀知识库](https://www.yuque.com/malossov/ts924k/)
+        
+        > 目前信息都亟待添加和维护，欢迎学长学弟入群交流分享。
+        
+        #### 免责声明
+        如有法律风险和信息错误，本项目维护者和项目背后的群组概不承担责任，请自行规避错误信息。
+        """
+        )
     # 显示筛选状态信息
     filter_info = []
     if selected_sender != "所有人":
